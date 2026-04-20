@@ -1,3 +1,33 @@
+# Argo Gateway (https://apps.inside.anl.gov/argoapi/v1)
+# Auth: set ARGO_USER to your ANL domain username (e.g. export ARGO_USER=<ANL_USERNAME>)
+- provider: argo
+  models:
+    - name: gemini25pro
+      max_input_tokens: 1048576
+      max_output_tokens: 65536
+      supports_vision: true
+      supports_function_calling: true
+    - name: gemini25flash
+      max_input_tokens: 1048576
+      max_output_tokens: 65536
+      supports_vision: true
+      supports_function_calling: true
+    - name: claudesonnet46
+      max_input_tokens: 200000
+      max_output_tokens: 64000
+      supports_vision: true
+      supports_function_calling: true
+    - name: claudeopus46
+      max_input_tokens: 200000
+      max_output_tokens: 32000
+      supports_vision: true
+      supports_function_calling: true
+    - name: gpt54
+      max_input_tokens: 128000
+      max_output_tokens: 16384
+      supports_vision: true
+      supports_function_calling: true
+
 # Links:
 #  - https://platform.openai.com/docs/models
 #  - https://platform.openai.com/docs/api-reference/chat

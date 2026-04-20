@@ -13,6 +13,7 @@ pub use model::*;
 pub use stream::*;
 
 register_client!(
+    (argo, "argo", ArgoConfig, ArgoClient),
     (openai, "openai", OpenAIConfig, OpenAIClient),
     (
         openai_compatible,

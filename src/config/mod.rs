@@ -252,10 +252,16 @@ impl Config {
             {
                 Some(v) => Self::load_dynamic(&v)?,
                 None => {
-                    if *IS_STDOUT_TERMINAL {
-                        create_config_file(&config_path).await?;
+                    if env::var("ARGO_USER").is_ok() {
+                        // No config file but ARGO_USER is set: bootstrap a minimal Argo config.
+                        // ARGO_MODEL (if set) will override this default in load_envs().
+                        Self::load_dynamic("argo:gemini25pro")?
+                    } else {
+                        if *IS_STDOUT_TERMINAL {
+                            create_config_file(&config_path).await?;
+                        }
+                        Self::load_from_file(&config_path)?
                     }
-                    Self::load_from_file(&config_path)?
                 }
             }
         } else {
@@ -2377,6 +2383,29 @@ impl Config {
         }
         if let Some(v) = read_env_value::<String>(&get_env_name("sync_models_url")) {
             self.sync_models_url = v;
+        }
+
+        // ARGO_MODEL overrides any previously set model (e.g. from AICHAT_MODEL or config file)
+        if let Ok(v) = env::var("ARGO_MODEL") {
+            self.model_id = format!("argo:{v}");
+        }
+
+        // When ARGO_USER is set, auto-inject an Argo client if none is configured
+        if env::var("ARGO_USER").is_ok() {
+            let has_argo = self
+                .clients
+                .iter()
+                .any(|c| matches!(c, ClientConfig::ArgoConfig(_)));
+            if !has_argo {
+                if let Ok(client_config) =
+                    serde_json::from_value::<ClientConfig>(json!({"type": "argo"}))
+                {
+                    self.clients.push(client_config);
+                }
+            }
+            if self.model_id.is_empty() {
+                self.model_id = "argo:gemini25pro".to_string();
+            }
         }
     }
 
